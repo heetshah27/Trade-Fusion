@@ -25,6 +25,7 @@ import { trpc } from "@/lib/trpc";
 import { NotificationMenu } from "./NotificationMenu";
 import WorkspaceEntryChooser from "./WorkspaceEntryChooser";
 import { HighImpactNewsAlert } from "./HighImpactNewsAlert";
+import { LiveTickerRail } from "./LiveTickerRail";
 import { TradingAccountProvider, shouldShowWorkspaceEntry, useTradingAccount } from "@/contexts/TradingAccountContext";
 
 const menuItems = [
@@ -161,6 +162,7 @@ function DashboardShell({ children, profile, user, logout, location, setLocation
           </div>
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2"><NotificationMenu />{accounts.length > 0 && <select aria-label="Active trading account" aria-busy={switchingAccountId !== null} disabled={switchingAccountId !== null} value={activeAccount?.id ?? ""} onChange={event => { const account = accounts.find(item => item.id === Number(event.target.value)); if (account) switchAccount(account.id); }} className="block max-w-[108px] rounded-full border border-blue-300/[0.18] bg-blue-400/[0.09] px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-blue-100 outline-none transition-opacity disabled:cursor-wait disabled:opacity-60 sm:max-w-[150px] sm:px-3 sm:tracking-[0.10em]"><option value="" disabled>Select account</option>{accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}</select>}<div className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors sm:flex ${switchingAccountId !== null ? "border-blue-200/[0.30] bg-blue-400/[0.15] text-blue-100" : "border-blue-300/[0.18] bg-blue-400/[0.09] text-blue-200"}`}><span className={`h-1.5 w-1.5 rounded-full bg-blue-400 shadow-[0_0_10px_oklch(0.66_0.19_255)] ${switchingAccountId !== null ? "animate-pulse" : ""}`} /> {switchingAccountId !== null ? "Switching…" : activeAccount ? activeAccount.name : "Secure sync"}</div></div>
         </header>
+        <LiveTickerRail compact />
         <main className="relative min-w-0 tf-mobile-safe-bottom" aria-busy={switchingAccountId !== null}><div key={`${location}:${activeAccount?.id ?? "none"}`} className={location === appRoutes.dashboard ? "tf-account-dashboard-enter" : undefined}>{children}</div></main>
         <nav aria-label="Mobile workspace navigation" className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-6 rounded-2xl border border-white/[0.12] bg-[#0b162a]/95 p-1.5 shadow-[0_18px_50px_rgba(0,0,0,.42)] backdrop-blur-xl md:hidden">
           {mobileMenuItems.map((item) => {
