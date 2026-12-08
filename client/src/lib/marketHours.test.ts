@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forexStatus, goldStatus, marketStatusForSymbol } from "./marketHours";
+import { forexStatus, goldStatus, marketStatusForSymbol, regularTradingHoursForSymbol } from "./marketHours";
 
 const utc = (value: string) => new Date(value);
 
@@ -26,5 +26,7 @@ describe("market hours", () => {
   it("keeps crypto open on weekends and maps banner symbols", () => {
     expect(marketStatusForSymbol("BTC/USD", utc("2026-12-12T12:00:00Z"))).toMatchObject({ isOpen: true });
     expect(marketStatusForSymbol("XAU/USD", utc("2026-12-08T22:00:00Z"))).toMatchObject({ isOpen: false });
+    expect(regularTradingHoursForSymbol("EUR/USD")).toContain("Sun 17:05–Fri 16:59 New York time");
+    expect(regularTradingHoursForSymbol("XAU/USD")).toContain("21:58–23:05 UTC");
   });
 });

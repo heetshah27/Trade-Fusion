@@ -1,6 +1,7 @@
 import React from "react";
 import { trpc } from "@/lib/trpc";
-import { marketStatusForSymbol } from "@/lib/marketHours";
+import { marketStatusForSymbol, regularTradingHoursForSymbol } from "@/lib/marketHours";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Activity, CircleAlert } from "lucide-react";
 
 const unavailableTickers = ["EUR/USD", "GBP/USD", "USD/JPY", "XAU/USD", "BTC/USD", "ETH/USD", "SOL/USD"].map(symbol => ({ symbol, price: "—", change: "—", positive: null, isLive: false, source: null }));
@@ -38,7 +39,16 @@ export function LiveTickerRail({ compact = false, reducedMotion = false }: { com
                     <span className="text-slate-400">{ticker.symbol}{ticker.isLive ? <span className="ml-1 text-emerald-400/80">●</span> : <span className="ml-1 text-[8px] uppercase tracking-wide text-amber-300/70">{isLoading ? "…" : "Unavailable"}</span>}</span>
                     <span className="font-semibold text-white">{ticker.price}</span>
                     <span className={ticker.positive === null ? "text-slate-600" : ticker.positive ? "font-medium text-emerald-400" : "font-medium text-red-400"}>{ticker.change}</span>
-                    {!market.isOpen && <span title={`${ticker.symbol} market closed: ${market.reason ?? "outside regular hours"}`} aria-label={`${ticker.symbol} market closed: ${market.reason ?? "outside regular hours"}`} className="rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-1.5 py-0.5 text-[8px] uppercase tracking-wide text-amber-200">Closed</span>}
+                    {!market.isOpen && <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span aria-label={`${ticker.symbol} market closed: ${market.reason ?? "outside regular hours"}`} className="cursor-help rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-1.5 py-0.5 text-[8px] uppercase tracking-wide text-amber-200">Closed</span>
+                      </TooltipTrigger>
+                      <TooltipContent side="bottom" sideOffset={6} className="max-w-[280px] border border-amber-200/20 bg-[#101827] text-[11px] leading-4 text-slate-100 shadow-xl">
+                        <p className="font-semibold text-amber-200">{ticker.symbol} market closed</p>
+                        <p className="mt-1 text-slate-300">Regular hours: {regularTradingHoursForSymbol(ticker.symbol)}.</p>
+                        <p className="mt-1 text-slate-500">Current status: {market.reason === "daily break" ? "scheduled maintenance break" : "weekly market closure"}.</p>
+                      </TooltipContent>
+                    </Tooltip>}
                   </>;
                 })()}
               </div>

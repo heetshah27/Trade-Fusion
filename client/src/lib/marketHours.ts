@@ -50,4 +50,12 @@ export function marketStatusForSymbol(symbol: string, date = new Date()): Market
   return { isOpen: true, label: "Open" };
 }
 
+export function regularTradingHoursForSymbol(symbol: string) {
+  const normalized = symbol.replace("/", "").toUpperCase();
+  if (["BTCUSD", "ETHUSD", "SOLUSD"].includes(normalized)) return "24 hours a day, 7 days a week";
+  if (normalized === "XAUUSD") return "Sun 23:05–Fri 21:54 UTC; daily break 21:58–23:05 UTC";
+  if (["EURUSD", "GBPUSD", "USDJPY"].includes(normalized)) return "Sun 17:05–Fri 16:59 New York time; daily break 16:59–17:05";
+  return "Regular hours vary by venue";
+}
+
 export { forexStatus, goldStatus };
